@@ -1,0 +1,75 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   parser.c                                           :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: sabzakh <marvin@42.fr>                     +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/12/02 14:19:28 by sabzakh           #+#    #+#             */
+/*   Updated: 2026/12/11 20:19:10 by sabzakh          ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include "push_swap.h"
+
+int	parse_flags(int argc, char **argv, t_ps *ps)
+{
+	int	i;
+
+	i = 1;
+	while (i < argc && argv[i][0] == '-' && argv[i][1] == '-')
+	{
+		if (ft_strcmp(argv[i], "--bench") == 0)
+			ps->bench = 1;
+		else if (ft_strcmp(argv[i], "--adaptive") == 0)
+			ps->strat = STRATEGY_ADAPTIVE;
+		else if (ft_strcmp(argv[i], "--simple") == 0)
+			ps->strat = STRATEGY_SIMPLE;
+		else if (ft_strcmp(argv[i], "--medium") == 0)
+			ps->strat = STRATEGY_MEDIUM;
+		else if (ft_strcmp(argv[i], "--complex") == 0)
+			ps->strat = STRATEGY_COMPLEX;
+		else
+			return (-1);
+		i++;
+	}
+	return (i);
+}
+
+static int	sign_check(const char *s, int *i)
+{
+	int	sign;
+
+	sign = 1;
+	if (s[*i] == '-' || s[*i] == '+')
+	{
+		if (s[*i] == '-')
+			sign = -1;
+		(*i)++;
+	}
+	return (sign);
+}
+
+int	parse_int(const char *s, int *out)
+{
+	int		i;
+	long	n;
+	int		sign;
+
+	i = 0;
+	n = 0;
+	sign = sign_check(s, &i);
+	if (!s[i])
+		return (0);
+	while (s[i])
+	{
+		if (!ft_isdigit(s[i]))
+			return (0);
+		n = n * 10 + (s[i] - '0');
+		if ((sign == 1 && n > INT_MAX) || (sign == -1 && - n < INT_MIN))
+			return (0);
+		i++;
+	}
+	*out = (int)(sign * n);
+	return (1);
+}
